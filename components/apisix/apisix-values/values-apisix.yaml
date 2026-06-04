@@ -53,4 +53,4 @@ ingress-controller:
       auth:
         type: AdminKey
         adminKey:
-          value: edd1c9f034335f136f87ad84b625c8f1
+          value: ""  # injected at install time via --set (read from Vault secret/platform/apisix/dev)

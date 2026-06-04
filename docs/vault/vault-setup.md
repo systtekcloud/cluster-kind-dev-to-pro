@@ -4,8 +4,8 @@
 
 En este repositorio Vault se instala fuera de ArgoCD, mediante scripts Helm:
 
-- `./scripts/05-install-vault.sh dev`
-- `./scripts/05-install-vault.sh pro`
+- `./scripts/03-install-vault.sh dev`
+- `./scripts/03-install-vault.sh pro`
 
 El `init` y el `unseal` son manuales. El instalador deja Vault y Vault Secrets Operator desplegados, pero no genera ni guarda claves por sí mismo.
 
@@ -28,13 +28,13 @@ Ficheros de valores:
 ### Desarrollo
 
 ```bash
-./scripts/05-install-vault.sh dev
+./scripts/03-install-vault.sh dev
 ```
 
 ### Producción
 
 ```bash
-./scripts/05-install-vault.sh pro
+./scripts/03-install-vault.sh pro
 ```
 
 El script:
@@ -121,17 +121,17 @@ kubectl exec -n vault vault-2 -- vault status
 Una vez Vault está inicializado y desellado:
 
 ```bash
-./scripts/05-seed-vault.sh dev
-./scripts/05-seed-vault.sh pro
+./scripts/04-seed-vault.sh dev
+./scripts/04-seed-vault.sh pro
 ```
 
 También se puede pasar el root token por variable de entorno:
 
 ```bash
-VAULT_ROOT_TOKEN=hvs.xxx ./scripts/05-seed-vault.sh dev
+VAULT_ROOT_TOKEN=hvs.xxx ./scripts/04-seed-vault.sh dev
 ```
 
-`05-seed-vault.sh` delega en `components/vault/setup/seed-secrets.sh` y hace de forma idempotente:
+`04-seed-vault.sh` delega en `components/vault/setup/seed-secrets.sh` y hace de forma idempotente:
 
 - habilitar el motor KV v2 en `secret/`
 - habilitar y configurar `auth/kubernetes`

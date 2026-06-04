@@ -27,8 +27,8 @@ La idea es simple:
 
 Ese role se crea desde el seed script:
 
-- `./scripts/05-seed-vault.sh dev`
-- `./scripts/05-seed-vault.sh pro`
+- `./scripts/04-seed-vault.sh dev`
+- `./scripts/04-seed-vault.sh pro`
 
 ### Qué hacen los `VaultStaticSecret`
 

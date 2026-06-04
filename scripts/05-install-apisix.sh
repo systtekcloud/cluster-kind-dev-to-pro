@@ -43,6 +43,33 @@ fi
 echo ">>> Usando contexto: $CONTEXT"
 kubectl config use-context "$CONTEXT"
 
+# ─── Admin key desde Vault ────────────────────────────────────────────────────
+
+echo ">>> Leyendo APISIX admin key desde Vault..."
+
+if [[ -z "${VAULT_ROOT_TOKEN:-}" ]]; then
+  read -r -s -p "Vault Root Token: " VAULT_ROOT_TOKEN
+  echo
+fi
+
+if ! kubectl get pod vault-0 -n vault &>/dev/null; then
+  echo "ERROR: vault-0 no está corriendo. Ejecuta primero: ./scripts/03-install-vault.sh $TARGET"
+  echo "       y después: ./scripts/04-seed-vault.sh $TARGET"
+  exit 1
+fi
+
+ADMIN_KEY=$(kubectl exec -n vault vault-0 -- \
+  env VAULT_ADDR=http://127.0.0.1:8200 VAULT_TOKEN="$VAULT_ROOT_TOKEN" \
+  vault kv get -field=admin_key secret/platform/apisix/dev 2>/dev/null || true)
+
+if [[ -z "$ADMIN_KEY" ]]; then
+  echo "ERROR: No se encontró admin_key en secret/platform/apisix/dev."
+  echo "       Asegúrate de haber ejecutado: ./scripts/04-seed-vault.sh $TARGET"
+  exit 1
+fi
+
+echo ">>> Admin key obtenido de Vault."
+
 # ─── Namespace ────────────────────────────────────────────────────────────────
 
 echo ">>> Creando namespace $NAMESPACE (istio-injection: disabled)..."
@@ -65,6 +92,8 @@ helm upgrade --install apisix apisix/apisix \
   --namespace "$NAMESPACE" \
   --create-namespace \
   --values "$VALUES_FILE" \
+  --set "apisix.admin.credentials.admin=$ADMIN_KEY" \
+  --set "ingress-controller.gatewayProxy.controlPlane.auth.adminKey.value=$ADMIN_KEY" \
   --wait \
   --timeout 5m
 

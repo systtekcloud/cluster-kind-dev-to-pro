@@ -145,6 +145,37 @@ kubectl exec -n "$VAULT_NAMESPACE" "$VAULT_POD" -- \
 echo "OK: MongoDB  -> secret/$TARGET/mongodb/users/admin"
 echo "OK: MongoDB  -> secret/$TARGET/mongodb/users/$MONGO_APP_USER"
 
+# ─── APISIX ───────────────────────────────────────────────────────────────────
+
+echo ""
+echo "=== Secretos de APISIX ==="
+read -r -s -p "APISIX admin key (deja en blanco para generar uno): " APISIX_ADMIN_KEY
+echo
+if [[ -z "$APISIX_ADMIN_KEY" ]]; then
+  APISIX_ADMIN_KEY=$(openssl rand -hex 16)
+  echo "  Admin key generado: $APISIX_ADMIN_KEY"
+fi
+
+vault_cmd vault kv put secret/platform/apisix/dev \
+  admin_key="$APISIX_ADMIN_KEY" >/dev/null
+
+echo "OK: APISIX   -> secret/platform/apisix/dev"
+
+# ─── Roles VSO para APISIX ────────────────────────────────────────────────────
+
+vault_cmd sh -c '
+vault policy write apisix-vso - <<EOF
+path "secret/data/platform/apisix/*" { capabilities = ["read"] }
+EOF
+vault write auth/kubernetes/role/apisix-vso \
+  bound_service_account_names=default \
+  bound_service_account_namespaces=ingress-apisix \
+  policies=apisix-vso \
+  ttl=24h
+' >/dev/null
+
+echo "OK: APISIX   -> role apisix-vso + policy"
+
 # ─── Resumen ──────────────────────────────────────────────────────────────────
 
 echo ""
@@ -153,3 +184,4 @@ echo ""
 echo "  secret/$TARGET/keycloak          (db_password, admin_password)"
 echo "  secret/$TARGET/mongodb/users/admin"
 echo "  secret/$TARGET/mongodb/users/$MONGO_APP_USER"
+echo "  secret/platform/apisix/dev       (admin_key)"

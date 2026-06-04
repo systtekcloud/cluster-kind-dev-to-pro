@@ -13,22 +13,22 @@ Estado de componentes instalables en los clusters kind dev y pro.
 
 | Componente | Namespace | Script | Estado |
 |---|---|---|---|
-| APISIX | ingress-apisix | `03-install-apisix.sh` | ✅ Implementado |
+| APISIX | ingress-apisix | `05-install-apisix.sh` | ✅ Implementado |
 | Istio Gateway | istio-ingress | — | 📅 Roadmap |
 
 ## GitOps
 
 | Componente | Namespace | Script / fuente | Estado |
 |---|---|---|---|
-| ArgoCD | argocd | `04-install-argocd.sh` | ✅ Implementado |
+| ArgoCD | argocd | `06-install-argocd.sh` | ✅ Implementado |
 | Kargo | kargo | via ArgoCD | 📅 Roadmap |
 
 ## Secretos
 
 | Componente | Namespace | Script / fuente | Estado |
 |---|---|---|---|
-| Vault | vault | `05-install-vault.sh` | ✅ Implementado |
-| Vault Secrets Operator | vault-secrets-operator | `05-install-vault.sh` | ✅ Implementado |
+| Vault | vault | `03-install-vault.sh` | ✅ Implementado |
+| Vault Secrets Operator | vault-secrets-operator | `03-install-vault.sh` | ✅ Implementado |
 
 ## Seguridad
 
@@ -66,11 +66,11 @@ Estado de componentes instalables en los clusters kind dev y pro.
 ```
 1. ./scripts/01-create-clusters.sh dev|pro
 2. ./scripts/02-install-cni-metallb.sh dev|pro
-3. ./scripts/03-install-apisix.sh dev|pro          ← no gestionado por ArgoCD
-4. ./scripts/04-install-argocd.sh dev|pro
-5. ./scripts/05-install-vault.sh dev|pro            ← no gestionado por ArgoCD
+3. ./scripts/05-install-apisix.sh dev|pro          ← no gestionado por ArgoCD
+4. ./scripts/06-install-argocd.sh dev|pro
+5. ./scripts/03-install-vault.sh dev|pro            ← no gestionado por ArgoCD
    → init + unseal manual
-   → ./scripts/05-seed-vault.sh dev|pro
+   → ./scripts/04-seed-vault.sh dev|pro
 6. kubectl apply -f argo-manifests/kind/argo-apps-kind.yml
    → ArgoCD sincroniza el resto (operators → keycloak-secrets → keycloak + grafana + kargo)
 ```

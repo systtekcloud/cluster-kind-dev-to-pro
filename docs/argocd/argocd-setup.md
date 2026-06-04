@@ -4,8 +4,8 @@
 
 En este repositorio ArgoCD se instala fuera del alcance de sí mismo, mediante script Helm:
 
-- `./scripts/04-install-argocd.sh dev`
-- `./scripts/04-install-argocd.sh pro`
+- `./scripts/06-install-argocd.sh dev`
+- `./scripts/06-install-argocd.sh pro`
 
 Topología actual:
 
@@ -21,8 +21,8 @@ Ficheros de valores:
 ## Instalación
 
 ```bash
-./scripts/04-install-argocd.sh dev
-./scripts/04-install-argocd.sh pro
+./scripts/06-install-argocd.sh dev
+./scripts/06-install-argocd.sh pro
 ```
 
 El script:

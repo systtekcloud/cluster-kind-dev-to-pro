@@ -35,7 +35,7 @@ Labs progresivos para aprender las herramientas del stack cloud-native. Cada blo
 
 **Punto de entrada:**
 ```bash
-./scripts/03-install-apisix.sh dev
+./scripts/05-install-apisix.sh dev
 kubectl apply -f components/ingress/apisix/crds/httpbin/
 ```
 
@@ -58,7 +58,7 @@ kubectl apply -f components/ingress/apisix/crds/httpbin/
 
 **Punto de entrada:**
 ```bash
-./scripts/04-install-argocd.sh dev
+./scripts/06-install-argocd.sh dev
 kubectl apply -f argo-manifests/kind/argo-apps-kind.yml --context kind-dev-cluster
 ```
 
@@ -92,10 +92,10 @@ Manifiesto de entrada: `argo-manifests/kind/argo-apps-kind.yml`
 
 **Punto de entrada:**
 ```bash
-./scripts/05-install-vault.sh dev
+./scripts/03-install-vault.sh dev
 kubectl exec -n vault vault-0 -- vault operator init
 kubectl exec -n vault vault-0 -- vault operator unseal <unseal-key>
-./scripts/05-seed-vault.sh dev
+./scripts/04-seed-vault.sh dev
 ```
 
 **Documentación:** `docs/vault/vault-setup.md`

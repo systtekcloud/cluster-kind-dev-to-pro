@@ -133,8 +133,8 @@ helm version           # >= 3.x
 ### 3. Instalar APISIX
 
 ```bash
-./scripts/03-install-apisix.sh dev
-./scripts/03-install-apisix.sh pro
+./scripts/05-install-apisix.sh dev
+./scripts/05-install-apisix.sh pro
 ```
 
 **Demo httpbin con rate limiting:**
@@ -151,19 +151,19 @@ curl -H "Host: httpbin.local" http://${EXTERNAL_IP}/get
 ### 4. Instalar ArgoCD
 
 ```bash
-./scripts/04-install-argocd.sh dev
-./scripts/04-install-argocd.sh pro
+./scripts/06-install-argocd.sh dev
+./scripts/06-install-argocd.sh pro
 ```
 
 ### 5. Instalar Vault + VSO
 
 ```bash
-./scripts/05-install-vault.sh dev
+./scripts/03-install-vault.sh dev
 # Después del script: init y unseal manual
 kubectl exec -n vault vault-0 -- vault operator init
 kubectl exec -n vault vault-0 -- vault operator unseal <unseal-key>
 # Configurar Vault y sembrar secrets
-./scripts/05-seed-vault.sh dev
+./scripts/04-seed-vault.sh dev
 ```
 
 ### 6. Aplicar App of Apps (ArgoCD gestiona el resto)
@@ -206,10 +206,10 @@ scripts 01→05 → init+unseal vault → seed-vault → argo-apps-kind.yml
 │   ├── 00-status.sh
 │   ├── 01-create-clusters.sh
 │   ├── 02-install-cni-metallb.sh
-│   ├── 03-install-apisix.sh
-│   ├── 04-install-argocd.sh
-│   ├── 05-install-vault.sh
-│   ├── 05-seed-vault.sh
+│   ├── 05-install-apisix.sh
+│   ├── 06-install-argocd.sh
+│   ├── 03-install-vault.sh
+│   ├── 04-seed-vault.sh
 │   └── 99-delete-clusters.sh
 │
 ├── components/
