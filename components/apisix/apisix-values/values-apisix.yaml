@@ -3,6 +3,7 @@
 
 service:
   type: LoadBalancer
+  loadBalancerIP: 172.18.0.120
   externalTrafficPolicy: Cluster
   http:
     enabled: true
