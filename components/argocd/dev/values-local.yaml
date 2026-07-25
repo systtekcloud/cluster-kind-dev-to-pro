@@ -12,6 +12,17 @@ configs:
   cm:
     timeout.reconciliation: 5s
     timeout.reconciliation.jitter: 0s
+    # Cuenta local dedicada para el MCP de ArgoCD (token de API permanente).
+    # Solo capacidad apiKey (no login por password). RBAC readonly abajo.
+    accounts.mcp: apiKey
+
+  rbac:
+    policy.default: ''
+    policy.csv: |
+      p, role:mcp-readonly, applications, get, */*, allow
+      p, role:mcp-readonly, clusters, get, *, allow
+      p, role:mcp-readonly, projects, get, *, allow
+      g, mcp, role:mcp-readonly
 
   cmp:
     create: true
@@ -20,7 +31,10 @@ configs:
         allowConcurrency: true
         discover:
           find:
-            command: [find, ".", -name, "*.yaml"]
+            command:
+            - sh
+            - -c
+            - "find . -name '*.yaml' | xargs grep -l 'avp.kubernetes.io\\|<path:' 2>/dev/null || true"
         generate:
           command: [argocd-vault-plugin, generate, "."]
         lockRepo: false
