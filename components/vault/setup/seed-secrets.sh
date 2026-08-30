@@ -176,6 +176,35 @@ vault write auth/kubernetes/role/apisix-vso \
 
 echo "OK: APISIX   -> role apisix-vso + policy"
 
+# ─── n8n ──────────────────────────────────────────────────────────────────────
+
+echo ""
+echo "=== Secretos de n8n ==="
+# Idempotente: conserva los valores si ya existen en Vault; si no, los genera.
+N8N_DB_PASSWORD=$(vault_cmd vault kv get -field=db_password secret/platform/n8n/dev 2>/dev/null || true)
+N8N_ENCRYPTION_KEY=$(vault_cmd vault kv get -field=encryption_key secret/platform/n8n/dev 2>/dev/null || true)
+[[ -z "$N8N_DB_PASSWORD" ]] && N8N_DB_PASSWORD=$(openssl rand -hex 16)
+[[ -z "$N8N_ENCRYPTION_KEY" ]] && N8N_ENCRYPTION_KEY=$(openssl rand -hex 24)
+
+vault_cmd vault kv put secret/platform/n8n/dev \
+  db_password="$N8N_DB_PASSWORD" \
+  encryption_key="$N8N_ENCRYPTION_KEY" >/dev/null
+
+echo "OK: n8n      -> secret/platform/n8n/dev"
+
+vault_cmd sh -c '
+vault policy write n8n-vso - <<EOF
+path "secret/data/platform/n8n/*" { capabilities = ["read"] }
+EOF
+vault write auth/kubernetes/role/n8n-vso \
+  bound_service_account_names=default \
+  bound_service_account_namespaces=n8n \
+  policies=n8n-vso \
+  ttl=24h
+' >/dev/null
+
+echo "OK: n8n      -> role n8n-vso + policy"
+
 # ─── Resumen ──────────────────────────────────────────────────────────────────
 
 echo ""
@@ -185,3 +214,4 @@ echo "  secret/$TARGET/keycloak          (db_password, admin_password)"
 echo "  secret/$TARGET/mongodb/users/admin"
 echo "  secret/$TARGET/mongodb/users/$MONGO_APP_USER"
 echo "  secret/platform/apisix/dev       (admin_key)"
+echo "  secret/platform/n8n/dev          (db_password, encryption_key)"
