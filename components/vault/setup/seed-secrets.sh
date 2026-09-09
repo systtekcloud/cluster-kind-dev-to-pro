@@ -205,6 +205,34 @@ vault write auth/kubernetes/role/n8n-vso \
 
 echo "OK: n8n      -> role n8n-vso + policy"
 
+# ─── Keycloak Postgres CNPG (instancia EN PARALELO, sin cutover) ──────────────
+
+echo ""
+echo "=== Secretos de keycloak-postgres-cnpg ==="
+# Idempotente. Password propio de la instancia CNPG (no reutiliza el de
+# keycloak-db-secret): son bases de datos distintas hasta que se ejecute la
+# migración de datos planificada aparte.
+KEYCLOAK_CNPG_DB_PASSWORD=$(vault_cmd vault kv get -field=db_password secret/platform/keycloak-cnpg/dev 2>/dev/null || true)
+[[ -z "$KEYCLOAK_CNPG_DB_PASSWORD" ]] && KEYCLOAK_CNPG_DB_PASSWORD=$(openssl rand -hex 16)
+
+vault_cmd vault kv put secret/platform/keycloak-cnpg/dev \
+  db_password="$KEYCLOAK_CNPG_DB_PASSWORD" >/dev/null
+
+echo "OK: keycloak-postgres-cnpg -> secret/platform/keycloak-cnpg/dev"
+
+vault_cmd sh -c '
+vault policy write keycloak-cnpg-vso - <<EOF
+path "secret/data/platform/keycloak-cnpg/*" { capabilities = ["read"] }
+EOF
+vault write auth/kubernetes/role/keycloak-cnpg-vso \
+  bound_service_account_names=default \
+  bound_service_account_namespaces=keycloak \
+  policies=keycloak-cnpg-vso \
+  ttl=24h
+' >/dev/null
+
+echo "OK: keycloak-postgres-cnpg -> role keycloak-cnpg-vso + policy"
+
 # ─── Resumen ──────────────────────────────────────────────────────────────────
 
 echo ""
@@ -215,3 +243,4 @@ echo "  secret/$TARGET/mongodb/users/admin"
 echo "  secret/$TARGET/mongodb/users/$MONGO_APP_USER"
 echo "  secret/platform/apisix/dev       (admin_key)"
 echo "  secret/platform/n8n/dev          (db_password, encryption_key)"
+echo "  secret/platform/keycloak-cnpg/dev (db_password) — instancia CNPG paralela"
