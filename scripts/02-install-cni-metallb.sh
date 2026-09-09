@@ -89,6 +89,10 @@ helm upgrade --install metallb metallb/metallb \
   --create-namespace \
   --wait
 
+# Convención de plataforma: agrupar componentes de infraestructura por label
+# (no por namespace único, ver docs/02-architecture.md).
+kubectl label namespace metallb-system app.kubernetes.io/part-of=infra --overwrite
+
 echo ">>> Esperando a que los CRDs de MetalLB estén disponibles..."
 kubectl wait --for=condition=established \
   crd/ipaddresspools.metallb.io \

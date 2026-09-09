@@ -66,6 +66,11 @@ helm upgrade --install "$VSO_RELEASE" hashicorp/vault-secrets-operator \
   --wait \
   --timeout 5m
 
+# Convención de plataforma: agrupar componentes de infraestructura por label
+# (no por namespace único, ver docs/02-architecture.md).
+kubectl label namespace "$VAULT_NAMESPACE" app.kubernetes.io/part-of=infra --overwrite
+kubectl label namespace "$VSO_NAMESPACE" app.kubernetes.io/part-of=infra --overwrite
+
 echo ">>> Esperando CRDs de VSO..."
 kubectl wait --for=condition=established \
   crd/vaultauths.secrets.hashicorp.com \

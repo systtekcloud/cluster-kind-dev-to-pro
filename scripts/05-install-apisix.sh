@@ -79,6 +79,10 @@ kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml \
 # Deshabilitar sidecar injection de Istio en este namespace (cuando Istio se instale)
 kubectl label namespace "$NAMESPACE" istio-injection=disabled --overwrite
 
+# Convención de plataforma: agrupar componentes de infraestructura por label
+# (no por namespace único, ver docs/02-architecture.md).
+kubectl label namespace "$NAMESPACE" app.kubernetes.io/part-of=infra --overwrite
+
 # ─── Helm repo ────────────────────────────────────────────────────────────────
 
 echo ">>> Configurando repositorio Helm de APISIX..."
