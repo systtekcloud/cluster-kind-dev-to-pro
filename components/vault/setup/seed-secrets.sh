@@ -233,6 +233,45 @@ vault write auth/kubernetes/role/keycloak-cnpg-vso \
 
 echo "OK: keycloak-postgres-cnpg -> role keycloak-cnpg-vso + policy"
 
+# ─── LiteLLM (toma de contacto, lab03 — pendiente mover a vcluster-ai-lab) ────
+
+echo ""
+echo "=== Secretos de LiteLLM ==="
+# Idempotente. anthropic_api_key / openai_api_key se dejan vacías a propósito
+# (skeleton: model_list está vacío todavía) — rellenar con
+# `vault kv patch secret/platform/litellm/dev anthropic_api_key=... openai_api_key=...`
+# cuando haya claves reales, sin tocar los manifiestos.
+LITELLM_DB_PASSWORD=$(vault_cmd vault kv get -field=db_password secret/platform/litellm/dev 2>/dev/null || true)
+LITELLM_MASTER_KEY=$(vault_cmd vault kv get -field=master_key secret/platform/litellm/dev 2>/dev/null || true)
+LITELLM_SALT_KEY=$(vault_cmd vault kv get -field=salt_key secret/platform/litellm/dev 2>/dev/null || true)
+[[ -z "$LITELLM_DB_PASSWORD" ]] && LITELLM_DB_PASSWORD=$(openssl rand -hex 16)
+[[ -z "$LITELLM_MASTER_KEY" ]] && LITELLM_MASTER_KEY="sk-$(openssl rand -hex 24)"
+# NUNCA regenerar si ya existe: cifra credenciales de modelos ya guardadas en
+# la BD (STORE_MODEL_IN_DB) — rotarla a ciegas las dejaría ilegibles.
+[[ -z "$LITELLM_SALT_KEY" ]] && LITELLM_SALT_KEY=$(openssl rand -hex 24)
+
+vault_cmd vault kv put secret/platform/litellm/dev \
+  db_password="$LITELLM_DB_PASSWORD" \
+  master_key="$LITELLM_MASTER_KEY" \
+  salt_key="$LITELLM_SALT_KEY" \
+  anthropic_api_key="" \
+  openai_api_key="" >/dev/null
+
+echo "OK: LiteLLM    -> secret/platform/litellm/dev"
+
+vault_cmd sh -c '
+vault policy write litellm-vso - <<EOF
+path "secret/data/platform/litellm/*" { capabilities = ["read"] }
+EOF
+vault write auth/kubernetes/role/litellm-vso \
+  bound_service_account_names=default \
+  bound_service_account_namespaces=litellm \
+  policies=litellm-vso \
+  ttl=24h
+' >/dev/null
+
+echo "OK: LiteLLM    -> role litellm-vso + policy"
+
 # ─── Resumen ──────────────────────────────────────────────────────────────────
 
 echo ""
@@ -244,3 +283,4 @@ echo "  secret/$TARGET/mongodb/users/$MONGO_APP_USER"
 echo "  secret/platform/apisix/dev       (admin_key)"
 echo "  secret/platform/n8n/dev          (db_password, encryption_key)"
 echo "  secret/platform/keycloak-cnpg/dev (db_password) — instancia CNPG paralela"
+echo "  secret/platform/litellm/dev      (db_password, master_key, salt_key, *_api_key vacías)"
